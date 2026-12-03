@@ -55,6 +55,12 @@ public class ModifyDXF {
 
     public List<String> breakMidlePartOnEntityes(String entities) {
 
+        if (entities.contains("999\r\nFOR_SDS\r\n")){
+            int beginSDS = entities.indexOf("999\r\nFOR_SDS\r\n");
+            //int endSDA = entities.length();
+            entities = entities.substring(0,beginSDS);
+        }
+
         List<String> listEnts = new LinkedList<>();
         // search Polyline
         while (entities.contains("0\r\nPOLYLINE")) {

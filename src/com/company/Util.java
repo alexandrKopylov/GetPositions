@@ -3249,76 +3249,21 @@ Y=−1 * (x)
             if (endLine == 1) {
                 endLine = stringEntities.length();
             }
-
             String textLINE = stringEntities.substring(beginLine, endLine);
-
-//
-//            int beginLAYER = textLINE.indexOf("\r\n8\r\n") + 5;
-//            int endLAYER = textLINE.indexOf("\r\n6\r\n", beginLAYER);
-//            if (endLAYER == -1) {
-//                endLAYER = textLINE.indexOf("\r\n10\r\n", beginLAYER);
-//            }
-//
-//            String textLAYER = textLINE.substring(beginLAYER, endLAYER);
-//
-//            if (textLAYER.equals("0")) {
-//                textArea.append(" y  " + poz + "  есть LINE на слое 0\n");
-//                return;
-//            }
             entityies.add(textLINE);
             stringEntities = stringEntities.replace(textLINE, "");
-
         }
-
-
 
 
         String newString = hasEnties(stringEntities, "0\r\nPOLYLINE\r\n");
         stringEntities = newString;
-//        while (stringEntities.contains("0\r\nPOLYLINE")) {
-//            int beginPoly = stringEntities.indexOf("0\r\nPOLYLINE");
-//            int endPoly = stringEntities.indexOf("SEQEND\r\n", beginPoly) + 8;
-//            if (endPoly == -1) {
-//                endPoly = stringEntities.length();
-//            }
-//            int lenght = stringEntities.length();
-//            if (lenght != endPoly) {
-//                char simvol = stringEntities.charAt(endPoly);
-//                ///  смотрим  символ
-//                // String test = stringEntities.substring(endPoly - 10, endPoly + 10);
-//                // System.out.println("Simvol =" + simvol + "  poz = " + poz);
-//                // System.out.println("Text = " + test);
-//                if (simvol == '5') {
-//                    int endPoly2 = stringEntities.indexOf("\r\n8\r\n", endPoly + 1) + 5;
-//                    endPoly = stringEntities.indexOf("\r\n", endPoly2) + 2;
-//                }
-//                String newEnt = stringEntities.substring(beginPoly, endPoly);
-//                entityies.add(newEnt);
-//                stringEntities = stringEntities.replace(newEnt, "");
-//            } else {
-//                String newEnt = stringEntities.substring(beginPoly, endPoly);
-//                entityies.add(newEnt);
-//                stringEntities = stringEntities.replace(newEnt, "");
-//            }
-//        }
-
-
-
-
 
 
         // округляем размеры габарита
         List<String> newListEntityes = new ArrayList<>();
         int countVertex;
         List<Integer> listPointsPolyline = null;
-
         int chisloPolyline = opredelyaemChisloPolyline();
-//        int countPolyline = 0;
-//        for (String ent : entityies) {
-//            if (ent.contains("POLYLINE")) {
-//                countPolyline++;
-
-
         int countPolyline = 0;
         for (String ent : entityies) {
             if (ent.contains("POLYLINE")) {
@@ -3430,8 +3375,17 @@ Y=−1 * (x)
                     polyline4vertexZamenaNaOkr = true;
                 }
 
+                boolean isCircle;
+                if (listPointsPolyline == null || listPointsPolyline.size() == 0) {
+                    isCircle = false;
+                } else {
+                    isCircle = checkPointsVertexOnCircle(listPointsPolyline);
+                }
 
-                if ((((countVertex == 3 && (flagEqualsX || flagEqualsY)) || polyline4vertexZamenaNaOkr) || (countVertex > 15)) && countPolyline != 1 && strLayer.equals("0")) {
+                if ((((countVertex == 3 && (flagEqualsX || flagEqualsY)) || polyline4vertexZamenaNaOkr) || (countVertex > 15))
+                        && countPolyline != 1
+                        && strLayer.equals("0")
+                        && isCircle) {
 
                     int max;
                     int min;
@@ -3522,7 +3476,7 @@ Y=−1 * (x)
 
 
         System.out.println("длинна =" + stringEntities.length());
-         newString = hasEnties(stringEntities, "0\r\nCIRCLE\r\n");
+        newString = hasEnties(stringEntities, "0\r\nCIRCLE\r\n");
         stringEntities = newString;
         System.out.println("длинна =" + stringEntities.length());
 
@@ -3690,6 +3644,43 @@ Y=−1 * (x)
 
 
         vivodNaConsoleEntityies();
+    }
+
+    private boolean checkPointsVertexOnCircle(List<Integer> listPointsPolyline) {
+        if (listPointsPolyline.size() == 0) {
+            return false;
+        }
+        int Xmin = listPointsPolyline.get(0);
+        int Xmax = listPointsPolyline.get(0);
+        int Ymin = listPointsPolyline.get(1);
+        int Ymax = listPointsPolyline.get(1);
+        for (int i = 0; i < listPointsPolyline.size(); i++) {
+            if (i % 2 == 0) {
+                if (Xmin > listPointsPolyline.get(i)) {
+                    Xmin = listPointsPolyline.get(i);
+                }
+                if (Xmax < listPointsPolyline.get(i)) {
+                    Xmax = listPointsPolyline.get(i);
+                }
+            } else {
+                if (Ymin > listPointsPolyline.get(i)) {
+                    Ymin = listPointsPolyline.get(i);
+                }
+                if (Ymax < listPointsPolyline.get(i)) {
+                    Ymax = listPointsPolyline.get(i);
+                }
+            }
+
+        }
+
+        int dlinna = Math.abs(Xmax - Xmin);
+        int shirina = Math.abs(Ymax - Ymin);
+
+        if (Math.abs(dlinna - shirina) <= 1) {
+            return true;
+        } else {
+            return false;
+        }
     }
 
 
@@ -4459,13 +4450,26 @@ Y=−1 * (x)
                     int beginZ = ent.indexOf("\r\n30\r\n", beginY);
                     String strY = ent.substring(beginY, beginZ).replace("\r\n20\r\n", "");
                     int beginRadius = ent.indexOf("\r\n40\r\n", beginZ);
-                    int endRadius = ent.length();
+
+
+                    // int endRadius = ent.length();
+                    int endRadius = ent.indexOf("\r\n999\r\n", beginZ);
+                    if (endRadius == -1) {
+                        endRadius = ent.length();
+                    }
+
                     String strRadius = ent.substring(beginRadius, endRadius).replace("\r\n40\r\n", "");
                     circleTo5Points(Double.parseDouble(strX), Double.parseDouble(strY), Double.parseDouble(strRadius));
                 } else {
                     int beginZ = ent.indexOf("\r\n40\r\n", beginY);
                     String strY = ent.substring(beginY, beginZ).replace("\r\n20\r\n", "");
-                    int endRadius = ent.length();
+
+                    // int endRadius = ent.length();
+                    int endRadius = ent.indexOf("\r\n999\r\n", beginZ);
+                    if (endRadius == -1) {
+                        endRadius = ent.length();
+                    }
+
                     String strRadius = ent.substring(beginZ, endRadius).replace("\r\n40\r\n", "");
                     circleTo5Points(Double.parseDouble(strX), Double.parseDouble(strY), Double.parseDouble(strRadius));
                 }
