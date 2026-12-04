@@ -3547,7 +3547,12 @@ Y=−1 * (x)
                     beginTextMark = newEnt.indexOf("\r\n1\r\n") + 5;
                     endXTextMark = newEnt.indexOf("\r\n72\r\n", beginTextMark);
                     if (endXTextMark == -1) {
-                        endXTextMark = newEnt.length();
+                       // endXTextMark = newEnt.length();
+
+                        endXTextMark = newEnt.indexOf("\r\n50\r\n", beginTextMark);
+                        if (endXTextMark == -1) {
+                             endXTextMark = newEnt.length();
+                        }
                     }
                 }
                 textMark = newEnt.substring(beginTextMark, endXTextMark).trim();
